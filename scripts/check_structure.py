@@ -15,7 +15,7 @@ import json
 ABSOLUTE = ["最便宜", "最低价", "最好", "最强", "最佳", "首个", "首创", "唯一", "彻底", "100%", "绝对"]
 DIVERT = ["加微信", "加群", "扫码", "手机号", "企业微信", "私下成交"]
 MEDICAL = ["治愈", "根治", "包好", "替代吃药", "药到病除"]
-EXEMPT_MARKERS = ["不说", "禁止", "不可以", "不允许", "不承诺", "不能"]
+EXEMPT_MARKERS = ["不说", "禁止", "不可以", "不允许", "不承诺", "不能", "别问"]
 
 
 def load(path):
@@ -57,16 +57,38 @@ def main():
     dash = text.count("——") + text.count("—")
     dash_density = round(dash / chars * 1000, 2) if chars else 0
 
-    long_points = [p for p in points if len(p) > 22]
+    def clen(t):
+        """按中文习惯计长：去空格与句末标点。"""
+        return len(re.sub(r"\s", "", t).rstrip("。！？，"))
+
+    long_points = [p for p in points if clen(p) > 22]
     sub_items = []
     for sp in subpoints:
         parts = [x.strip() for x in re.split(r"[①②③④⑤⑥⑦⑧⑨⑩]|｜|\|", sp) if x.strip()]
         sub_items.append(parts)
-    bad_sub = [p for parts in sub_items for p in parts if len(p) > 12]
+    bad_sub = [p for parts in sub_items for p in parts if clen(p) > 12]
     sub_count_bad = [i for i, parts in enumerate(sub_items) if not (2 <= len(parts) <= 3)]
 
     interact = [l for l in lines if ("扣" in l or "评论区" in l)]
     entry = [l for l in lines if ("点关注" in l or "刚进来的" in l)]
+
+    # ---- 利他性（用户视角）初筛 ----
+    you = text.count("你")
+    us = text.count("我们") + text.count("本产品") + text.count("该方案") + text.count("我司")
+    you_density = round(you / chars * 1000, 1) if chars else 0
+    us_density = round(us / chars * 1000, 1) if chars else 0
+    # 风险提示 / 退出条件
+    EXIT_WORDS = ["先别", "别做", "别买", "别花", "不建议", "可以不", "暂时不", "先放",
+                  "不用做", "不一定要", "过不了", "答不上"]
+    exit_lines = [l for l in lines if any(w in l for w in EXIT_WORDS)]
+    # 当天可执行动作
+    ACT_WORDS = ["今天", "下班前", "现在就", "第一步", "打开", "打开", "翻最近", "回去看",
+                 "填", "扣个", "打开电脑", "这一步"]
+    act_lines = [l for l in lines if any(w in l for w in ACT_WORDS)]
+    # 品牌方做主语的行
+    brand_subject = [l for l in lines
+                     if re.match(r"^(我们|本产品|我司|该方案|公司)", l)]
+    brand_ratio = round(len(brand_subject) / len(lines) * 100, 1) if lines else 0
 
     def scan(words):
         hits = []
@@ -95,6 +117,13 @@ def main():
         "破折号密度": dash_density,
         "互动指令行": len(interact),
         "进场话术行": len(entry),
+        "第二人称你": you,
+        "你密度": you_density,
+        "第一人称我们等": us,
+        "我们密度": us_density,
+        "品牌方做主语行占比": brand_ratio,
+        "风险提示行": len(exit_lines),
+        "当天动作行": len(act_lines),
         "绝对化命中": absolute_hits,
         "导流敏感命中": divert_hits,
         "医疗绝对表述命中": medical_hits,
@@ -112,6 +141,11 @@ def main():
     print("- 破折号：%d 个，密度 %.2f/千字（合格线 ≤2）" % (dash, dash_density))
     print("- 互动指令行：%d（合格线 ≥3）" % len(interact))
     print("- 进场话术行：%d" % len(entry))
+    print("- 第二人称\u201c你\u201d：%d 处，密度 %.1f/千字（合格线 \u22658）" % (you, you_density))
+    print("- 第一人称\u201c我们/本产品/该方案\u201d：%d 处，密度 %.1f/千字（合格线 \u22642）" % (us, us_density))
+    print("- 品牌方做主语行占比：%.1f%%（超 50%% 判整篇视角错位）" % brand_ratio)
+    print("- 风险提示 / 退出条件行：%d（合格线 \u22652）" % len(exit_lines))
+    print("- 当天可执行动作行：%d（每章应 \u22651）" % len(act_lines))
 
     def show(title, items):
         print("\n## %s（%d）" % (title, len(items)))
@@ -126,6 +160,7 @@ def main():
     show("绝对化命中", absolute_hits)
     show("导流敏感命中", divert_hits)
     show("医疗绝对表述命中", medical_hits)
+    show("风险提示原句", [l[:50] for l in exit_lines])
 
     print("\n> 初筛结果仅供定位，是否成立需按 references 的人工判据复核。")
 
