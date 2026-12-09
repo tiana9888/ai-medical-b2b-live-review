@@ -21,6 +21,8 @@ ai-medical-b2b-live-review/
 │   ├── script-review.md          # 稿件七段结构与逐段合格线
 │   ├── ppt-review.md             # PPT 页面结构、金句、版式
 │   └── compliance.md             # 医疗红线、引流合规、去 AI 味
+├── examples/
+│   └── review-report-example.md  # 审核报告示例
 └── scripts/
     └── check_structure.py        # 结构与红线初筛
 ```

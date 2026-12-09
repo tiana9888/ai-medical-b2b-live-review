@@ -80,7 +80,7 @@ python3 scripts/check_structure.py <文件路径>
 
 ### 第六步：输出报告
 
-按下方模板输出，不逐条罗列所有通过项，只写问题和结论。
+按下方模板输出，不逐条罗列所有通过项，只写问题和结论。完整示例见 examples/review-report-example.md，照其颗粒度写。
 
 ## 核心判定速查
 
@@ -139,3 +139,4 @@ P0 数量、P1 数量、是否放行、复审要求。
 - references/ppt-review.md：PPT 页面结构、金句标准、版式规范、章节独立、一致性
 - references/compliance.md：医疗内容红线、引流合规、去 AI 味指标
 - scripts/check_structure.py：结构与红线初筛脚本
+- examples/review-report-example.md：审核报告完整示例，照此格式与颗粒度输出
