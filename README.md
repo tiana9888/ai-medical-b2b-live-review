@@ -23,15 +23,26 @@ ai-medical-b2b-live-review/
     └── check_structure.py        # 结构与红线初筛
 ```
 
-## 安装
+## 安装（团队用）
 
-把整个目录放到 WorkBuddy 的用户级技能目录：
+克隆到 WorkBuddy 的用户级技能目录：
 
 ```bash
-git clone <repo-url> ~/.workbuddy/skills/ai-medical-b2b-live-review
+git clone https://github.com/tiana9888/ai-medical-b2b-live-review.git \
+  ~/.workbuddy/skills/ai-medical-b2b-live-review
 ```
 
-或使用打包好的 zip 导入。
+克隆后重启 WorkBuddy 或新建会话，技能自动加载。不方便用 Git 的同事，可在仓库页点 Code → Download ZIP，解压到 `~/.workbuddy/skills/` 下，目录名保持 `ai-medical-b2b-live-review`。
+
+## 更新
+
+```bash
+cd ~/.workbuddy/skills/ai-medical-b2b-live-review && git pull
+```
+
+## 团队协作
+
+审核标准、案例库、清单项的增补，走 Issue 或 Pull Request。修改前先说明要解决的具体审核场景，避免把个人偏好写成通用规则。
 
 ## 使用
 
