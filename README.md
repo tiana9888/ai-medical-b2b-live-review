@@ -46,6 +46,12 @@ cd ~/.workbuddy/skills/ai-medical-b2b-live-review && git pull
 
 审核标准、案例库、清单项的增补，走 Issue 或 Pull Request。修改前先说明要解决的具体审核场景，避免把个人偏好写成通用规则。
 
+## 快速开始
+
+1. 克隆或解压到 `~/.workbuddy/skills/ai-medical-b2b-live-review`
+2. 重启 WorkBuddy 或新建会话
+3. 在对话里说“审核这份直播稿”或“看看这份直播 PPT”
+
 ## 使用
 
 在 WorkBuddy 中说：
