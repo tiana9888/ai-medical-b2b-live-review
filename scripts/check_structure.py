@@ -54,7 +54,7 @@ def main():
         if m2:
             subpoints.append(m2.group(1).strip())
 
-    dash = text.count("——") + text.count("—")
+    dash = len(re.findall(r"—+", text))  # 连续破折号视作一个标点
     dash_density = round(dash / chars * 1000, 2) if chars else 0
 
     def clen(t):
@@ -93,11 +93,11 @@ def main():
     def scan(words):
         hits = []
         for l in lines:
-            if any(m in l for m in EXEMPT_MARKERS):
-                continue
             for w in words:
                 if w in l:
-                    hits.append({"word": w, "line": l[:40]})
+                    # 否定语境不能整行豁免：同一句仍可能有另一项真实风险。
+                    # 仅作候选标记，由人工核对实际主张与句子语义。
+                    hits.append({"word": w, "line": l[:40], "含否定提示": any(m in l for m in EXEMPT_MARKERS)})
         return hits
 
     absolute_hits = scan(ABSOLUTE)
