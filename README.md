@@ -1,5 +1,7 @@
 # AI医疗B端直播稿件审核
 
+版本：0.1.1（2026-12-27）
+
 一个用于 WorkBuddy 的审核技能：系统检查 AI 医疗 B 端直播的两类物料——口播稿与直播 PPT。
 
 ## 能力范围
@@ -71,4 +73,6 @@ cd ~/.workbuddy/skills/ai-medical-b2b-live-review && git pull
 python3 scripts/check_structure.py <文件路径>
 ```
 
-支持 `.md` / `.txt`；`.docx` 需先导出文本。脚本输出论点字数、分论点条数、破折号密度、互动指令数、绝对化与导流敏感词等指标，结论仍需人工复核。
+支持 `.md` / `.txt`；`.docx` 需先导出文本。脚本输出论点字数、分论点条数、破折号密度、互动指令数、绝对化与导流敏感词等指标，结论仍需人工复核。否定提示仅为人工复核标记，不自动豁免整行；连续破折号按一个标点统计。
+
+回归测试：`python3 -B scripts/test_check_structure.py`（合成文本，不代表平台审核结果）。
